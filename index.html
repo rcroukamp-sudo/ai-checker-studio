@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Checker Studio</title>
+
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f6fb;
+  --card: #ffffff;
+  --text: #172033;
+  --muted: #526078;
+  --primary: #2563eb;
+  --border: #d7dfeb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+}
+
+header {
+  background: #152a52;
+  color: white;
+  text-align: center;
+  padding: 28px 16px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+header p {
+  margin-bottom: 0;
+  color: #dce7ff;
+}
+
+main {
+  max-width: 850px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.card {
+  background: var(--card);
+  padding: 22px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+button {
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--primary);
+  color: white;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+button.secondary {
+  background: #526078;
+}
+
+button.active {
+  background: #123d94;
+}
+
+button:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 200px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+}
+
+input[type="file"] {
+  display: block;
+  max-width: 100%;
+  margin: 16px 0;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.result {
+  margin-top: 20px;
+  padding: 18px;
+  background: #edf4ff;
+  border: 1px solid #b9d1ff;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.result p {
+  margin: 8px 0;
+}
+
+.notice {
+  background: #fff8e6;
+  border: 1px solid #e5c675;
+  border-radius: 10px;
+  padding: 14px;
+  color: #614700;
+}
+
+.preview {
+  display: block;
+  max-width: 100%;
+  max-height: 350px;
+  object-fit: contain;
+  margin: 16px auto;
+  border-radius: 8px;
+}
+
+.hidden {
+  display: none;
+}
+
+footer {
+  text-align: center;
+  padding: 24px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (max-width: 480px) {
+  header h1 {
+    font-size: 24px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  button {
+    flex: 1;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>AI Checker Studio</h1>
+  <p>Text • Images • Logos</p>
+  <p>Experimental Detection & Analysis Platform</p>
+</header>
+
+<main>
+
+  <div class="notice">
+    <strong>Prototype Version 0.1</strong>
+    <p>
+      This tool analyses writing patterns and image properties.
+      It does not currently use trained AI detection models
+      and cannot determine whether content was created by AI.
+    </p>
+  </div>
+
+  <section class="card">
+
+    <div class="tabs" role="group" aria-label="Analysis type">
+      <button id="textTab" class="active" type="button">
+        Text Checker
+      </button>
+
+      <button id="imageTab" type="button">
+        Image Checker
+      </button>
+
+      <button id="logoTab" type="button">
+        Logo Checker
+      </button>
+    </div>
+
+    <!-- TEXT CHECKER -->
+
+    <div id="textPanel">
+
+      <h2>AI Text Checker</h2>
+
+      <p>
+        Examine sentence structure, repetition and
+        vocabulary diversity.
+      </p>
+
+      <label for="textInput">Paste your text</label>
+
+      <textarea
+        id="textInput"
+        placeholder="Paste at least 50 words here..."></textarea>
+
+      <p>
+        <button id="analyseText" type="button">
+          Analyse Text
+        </button>
+
+        <button
+          id="clearText"
+          class="secondary"
+          type="button">
+          Clear
+        </button>
+      </p>
+
+      <div
+        id="textResult"
+        class="result hidden"
+        aria-live="polite">
+      </div>
+
+    </div>
+
+    <!-- IMAGE CHECKER -->
+
+    <div id="imagePanel" class="hidden">
+
+      <h2>AI Image Checker</h2>
+
+      <p>
+        Upload an image to inspect its dimensions,
+        format and file properties.
+      </p>
+
+      <label for="imageInput">Choose an image</label>
+
+      <input
+        type="file"
+        id="imageInput"
+        accept="image/png,image/jpeg,image/webp,image/gif">
+
+      <div
+        id="imageResult"
+        class="result hidden"
+        aria-live="polite">
+      </div>
+
+    </div>
+
+    <!-- LOGO CHECKER -->
+
+    <div id="logoPanel" class="hidden">
+
+      <h2>AI Logo Checker</h2>
+
+      <p>
+        Upload a logo to inspect its image properties.
+        AI-origin detection will be added in a later version.
+      </p>
+
+      <label for="logoInput">Choose a logo</label>
+
+      <input
+        type="file"
+        id="logoInput"
+        accept="image/png,image/jpeg,image/webp,image/gif">
+
+      <div
+        id="logoResult"
+        class="result hidden"
+        aria-live="polite">
+      </div>
+
+    </div>
+
+  </section>
+
+  <section class="card">
+    <h2>About AI Checker Studio</h2>
+
+    <p>
+      AI Checker Studio is being developed as a
+      cross-platform content analysis service.
+    </p>
+
+    <p>Planned future features include:</p>
+
+    <ul>
+      <li>Trained AI text detection models</li>
+      <li>AI-generated image detection</li>
+      <li>AI logo detection</li>
+      <li>Content Credentials verification</li>
+      <li>Detailed analysis reports</li>
+      <li>Android and iOS applications</li>
+    </ul>
+
+    <p>
+      Your uploaded content is processed locally
+      in your browser in this prototype.
+      It is not uploaded to a server.
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  AI Checker Studio | Prototype v0.1
+</footer>
+
+<script>
+"use strict";
+
+// TAB NAVIGATION
+
+const tabs = {
+  text: {
+    button: document.getElementById("textTab"),
+    panel: document.getElementById("textPanel")
+  },
+  image: {
+    button: document.getElementById("imageTab"),
+    panel: document.getElementById("imagePanel")
+  },
+  logo: {
+    button: document.getElementById("logoTab"),
+    panel: document.getElementById("logoPanel")
+  }
+};
+
+function showTab(selected) {
+  Object.entries(tabs).forEach(([name, tab]) => {
+    const active = name === selected;
+
+    tab.panel.classList.toggle("hidden", !active);
+    tab.button.classList.toggle("active", active);
+    tab.button.setAttribute("aria-pressed", String(active));
+  });
+}
+
+Object.keys(tabs).forEach(name => {
+  tabs[name].button.addEventListener("click", () => {
+    showTab(name);
+  });
+});
+
+showTab("text");
+
+// TEXT ANALYSIS
+
+const textInput = document.getElementById("textInput");
+const textResult = document.getElementById("textResult");
+
+document.getElementById("analyseText")
+  .addEventListener("click", analyseText);
+
+document.getElementById("clearText")
+  .addEventListener("click", () => {
+    textInput.value = "";
+    textResult.textContent = "";
+    textResult.classList.add("hidden");
+    textInput.focus();
+  });
+
+function analyseText() {
+  const text = textInput.value.trim();
+
+  const words = text.match(
+    /[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu
+  ) || [];
+
+  textResult.classList.remove("hidden");
+  textResult.replaceChildren();
+
+  if (words.length < 50) {
+    addResult(
+      textResult,
+      "Please enter at least 50 words. Current count: " +
+      words.length
+    );
+    return;
+  }
+
+  const sentenceParts = text.match(/[^.!?]+[.!?]*/g) || [];
+
+  const sentenceLengths = sentenceParts
+    .map(sentence => {
+      return (
+        sentence.match(/[\p{L}\p{N}]+/gu) || []
+      ).length;
+    })
+    .filter(length => length > 0);
+
+  const sentenceCount = sentenceLengths.length;
+
+  const averageLength = words.length / sentenceCount;
+
+  const variance = sentenceLengths.reduce(
+    (sum, length) => {
+      return sum + Math.pow(length - averageLength, 2);
+    },
+    0
+  ) / sentenceCount;
+
+  const standardDeviation = Math.sqrt(variance);
+
+  const lowerWords = words.map(word => word.toLowerCase());
+
+  const uniqueWords = new Set(lowerWords);
+
+  const diversity = (
+    uniqueWords.size / words.length
+  ) * 100;
+
+  const frequencies = {};
+
+  lowerWords.forEach(word => {
+    if (word.length >= 4) {
+      frequencies[word] = (frequencies[word] || 0) + 1;
+    }
+  });
+
+  const repeatedWords = Object.entries(frequencies)
+    .filter(([word, count]) => count >= 3)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
+
+  let variation = "High";
+
+  if (standardDeviation < 4) {
+    variation = "Low";
+  } else if (standardDeviation < 9) {
+    variation = "Moderate";
+  }
+
+  addHeading(textResult, "Writing Analysis Results");
+
+  addResult(textResult, "Words: " + words.length);
+
+  addResult(
+    textResult,
+    "Sentences (approximate): " + sentenceCount
+  );
+
+  addResult(
+    textResult,
+    "Average sentence length: " +
+    averageLength.toFixed(1) + " words"
+  );
+
+  addResult(
+    textResult,
+    "Sentence-length variation: " +
+    variation +
+    " (standard deviation " +
+    standardDeviation.toFixed(1) + ")"
+  );
+
+  addResult(
+    textResult,
+    "Vocabulary diversity: " +
+    diversity.toFixed(1) + "%"
+  );
+
+  if (repeatedWords.length > 0) {
+    addResult(
+      textResult,
+      "Frequently repeated words: " +
+      repeatedWords
+        .map(([word, count]) => word + " (" + count + ")")
+        .join(", ")
+    );
+  }
+
+  addHeading(textResult, "Interpretation");
+
+  if (sentenceCount < 5) {
+    addResult(
+      textResult,
+      "There are too few sentences for a useful " +
+      "sentence-variation comparison."
+    );
+  } else if (variation === "Low") {
+    addResult(
+      textResult,
+      "Sentence lengths are relatively uniform."
+    );
+  } else {
+    addResult(
+      textResult,
+      "The writing contains variation in sentence length."
+    );
+  }
+
+  addResult(
+    textResult,
+    "These measurements describe writing style. " +
+    "They are not validated indicators of AI authorship."
+  );
+
+  addResult(
+    textResult,
+    "AI detection result: Not available in this prototype."
+  );
+}
+
+// IMAGE AND LOGO ANALYSIS
+
+function setupImageChecker(inputId, resultId, type) {
+  const input = document.getElementById(inputId);
+  const result = document.getElementById(resultId);
+
+  input.addEventListener("change", () => {
+    const file = input.files && input.files[0];
+
+    result.replaceChildren();
+
+    if (!file) {
+      result.classList.add("hidden");
+      return;
+    }
+
+    result.classList.remove("hidden");
+
+    const allowedTypes = [
+      "image/png",
+      "image/jpeg",
+      "image/webp",
+      "image/gif"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      addResult(result, "Unsupported image format.");
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      addResult(
+        result,
+        "File is too large. Maximum size: 10 MB."
+      );
+      return;
+    }
+
+    const imageURL = URL.createObjectURL(file);
+    const image = new Image();
+
+    image.onload = () => {
+      URL.revokeObjectURL(imageURL);
+
+      addHeading(result, type + " Analysis");
+
+      addResult(result, "Filename: " + file.name);
+
+      addResult(
+        result,
+        "File size: " +
+        (file.size / 1024).toFixed(1) + " KB"
+      );
+
+      addResult(result, "Format: " + file.type);
+
+      addResult(
+        result,
+        "Dimensions: " +
+        image.naturalWidth +
+        " × " +
+        image.naturalHeight +
+        " pixels"
+      );
+
+      const ratio =
+        image.naturalWidth / image.naturalHeight;
+
+      addResult(
+        result,
+        "Aspect ratio: " + ratio.toFixed(2)
+      );
+
+      image.className = "preview";
+      image.alt = "Preview of uploaded " + type.toLowerCase();
+
+      result.appendChild(image);
+
+      addHeading(result, "AI Detection");
+
+      addResult(
+        result,
+        "AI-generated status: Unknown."
+      );
+
+      addResult(
+        result,
+        "File properties cannot reliably establish " +
+        "whether this content was generated by AI. " +
+        "A trained detection model or trustworthy " +
+        "provenance evidence is required."
+      );
+    };
+
+    image.onerror = () => {
+      URL.revokeObjectURL(imageURL);
+      addResult(result, "Unable to read this image.");
+    };
+
+    image.src = imageURL;
+  });
+}
+
+setupImageChecker(
+  "imageInput",
+  "imageResult",
+  "Image"
+);
+
+setupImageChecker(
+  "logoInput",
+  "logoResult",
+  "Logo"
+);
+
+// SAFE RESULT DISPLAY
+
+function addHeading(container, text) {
+  const heading = document.createElement("h3");
+  heading.textContent = text;
+  container.appendChild(heading);
+}
+
+function addResult(container, text) {
+  const paragraph = document.createElement("p");
+  paragraph.textContent = text;
+  container.appendChild(paragraph);
+}
+</script>
+
+</body>
+</html>
